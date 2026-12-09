@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Rounded Brand Canvas -->
+  <rect width="64" height="64" rx="16" fill="#0f172a" />
+  
+  <!-- Subtle inner border -->
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="rgba(255, 255, 255, 0.15)" stroke-width="2" />
+  
+  <!-- Freight Anchor Symbol in Clean White -->
+  <circle cx="32" cy="18" r="4.5" stroke="#ffffff" stroke-width="3" fill="none" />
+  <line x1="32" y1="22.5" x2="32" y2="48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+  <line x1="22" y1="29" x2="42" y2="29" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M18 36 C18 48 46 48 46 36" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" />
+  <polyline points="15,38 18,35 21,38" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <polyline points="43,38 46,35 49,38" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</svg>

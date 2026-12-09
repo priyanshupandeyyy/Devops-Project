@@ -1,0 +1,79 @@
+---
+- name: Configure EC2 and Deploy RFQ Auction System (with Standalone Puppet)
+  hosts: ec2
+  become: true
+  vars:
+    project_repo: "https://github.com/mayankchaudharyyy/devops-final.git"
+    project_dir: "/opt/rfq-auction-system"
+    puppet_manifest_dir: "/opt/rfq-puppet"
+
+  tasks:
+    - name: Update dnf package cache
+      ansible.builtin.dnf:
+        update_cache: true
+
+    - name: Install Ruby and base tools required for standalone Puppet
+      ansible.builtin.dnf:
+        name:
+          - ruby
+          - ruby-devel
+          - rubygems
+          - gcc
+          - make
+          - libffi-devel
+          - git
+          - docker
+          - tar
+        state: present
+
+    - name: Install standalone Puppet gem (no Puppet Server required)
+      community.general.gem:
+        name: puppet
+        state: present
+        user_install: false
+      register: puppet_gem_result
+      ignore_errors: true
+
+    - name: Fallback install standalone Puppet gem via command
+      ansible.builtin.command: gem install puppet --no-document
+      args:
+        creates: /usr/local/bin/puppet
+      when: puppet_gem_result is failed
+
+    - name: Ensure Puppet manifest directory exists on EC2
+      ansible.builtin.file:
+        path: "{{ puppet_manifest_dir }}/manifests"
+        state: directory
+        mode: "0755"
+
+    - name: Copy standalone Puppet manifest to EC2
+      ansible.builtin.copy:
+        src: "puppet/manifests/site.pp"
+        dest: "{{ puppet_manifest_dir }}/manifests/site.pp"
+        mode: "0644"
+
+    - name: Apply standalone Puppet manifest
+      ansible.builtin.command: puppet apply {{ puppet_manifest_dir }}/manifests/site.pp
+      register: puppet_apply_out
+      changed_when: "'Applied catalog' in puppet_apply_out.stdout"
+
+    - name: Show Puppet standalone apply output
+      ansible.builtin.debug:
+        var: puppet_apply_out.stdout_lines
+
+    - name: Install Docker Compose v2 plugin
+      ansible.builtin.shell: |
+        mkdir -p /usr/local/lib/docker/cli-plugins
+        curl -fsSL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64 \
+          -o /usr/local/lib/docker/cli-plugins/docker-compose
+        chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+      args:
+        creates: /usr/local/lib/docker/cli-plugins/docker-compose
+
+    - name: Clone or update RFQ Auction System repository
+      ansible.builtin.git:
+        repo: "{{ project_repo }}"
+        dest: "{{ project_dir }}"
+        version: HEAD
+        update: true
+      become_user: ec2-user
